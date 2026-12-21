@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NITMRE FX and OMEN walkthroughs · Meghan Kulkarni</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #03051a; }
+#stage { position: fixed; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s; }
+#stage > section.on { opacity: 1; visibility: visible; transition: opacity .35s; }
+#stage aside { display: none; }
+#stage video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; background: #060a24; }
+.play { position: absolute; left: 50%; top: 50%; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; border: 0; background: rgba(6,10,36,.75); color: #ece6d8; font: 400 64px/160px Jost, sans-serif; cursor: pointer; padding-left: 12px; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: center; justify-content: flex-end; padding: 10px 16px; font: 400 14px Jost, sans-serif; color: #a3a6bc; opacity: 0; transition: opacity .2s; }
+body:hover #bar, #bar:focus-within { opacity: 1; }
+#bar button { font: inherit; color: #ece6d8; background: rgba(11,16,51,.9); border: 1px solid #2a3060; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+#notes { position: fixed; left: 16px; right: 16px; bottom: 56px; max-height: 32vh; overflow: auto; white-space: pre-wrap; background: rgba(11,16,51,.96); color: #ece6d8; border: 1px solid #2a3060; border-radius: 10px; padding: 16px 20px; font: 300 16px/1.5 Jost, sans-serif; }
+#notes[hidden] { display: none; }
+body { font-family: 'Jost', Arial, sans-serif; color: #ece6d8; background: #060a24; }
+section { box-sizing: border-box; padding: 128px; background: #060a24; color: #ece6d8; font-family: 'Jost', Arial, sans-serif; display: flex; flex-direction: column; }
+section div { box-sizing: border-box; }
+h1, h2, h3, p { margin: 0; }
+.body { padding: 128px 128px 160px; gap: 40px; }
+.alt { background: #0b1033; }
+.light { background: #ece6d8; color: #060a24; }
+.eyebrow, .label { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.3; letter-spacing: 2px; text-transform: uppercase; color: #9aa3c7; }
+.light .eyebrow, .light .label { color: #4a4f6e; }
+.display { font-size: 120px; font-weight: 300; line-height: 1.05; letter-spacing: -2px; }
+.title { font-size: 72px; font-weight: 300; line-height: 1.12; max-width: 1560px; }
+.sub { font-size: 48px; font-weight: 300; line-height: 1.15; }
+.lead { font-size: 32px; line-height: 1.4; }
+.muted { font-size: 28px; line-height: 1.45; color: #a3a6bc; }
+.light .muted { color: #3a3f5c; }
+.split { flex: 1; display: flex; gap: 64px; }
+.side { width: 544px; display: flex; flex-direction: column; gap: 20px; }
+.opt { display: flex; flex-direction: column; gap: 6px; border: 1px solid #2a3060; border-radius: 12px; padding: 18px 24px; }
+.opt .name { font-size: 28px; font-weight: 400; line-height: 1.2; color: #c9c4b8; }
+.opt .note { font-size: 24px; line-height: 1.35; color: #9297b3; }
+.pick { background: #131a52; border-color: #ece6d8; }
+.pick .name { font-weight: 500; color: #ece6d8; }
+.pick .note { color: #b9bcd0; }
+.why { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #2a3060; padding: 24px 0 0; margin: 8px 0 0; }
+.shots { flex: 1; display: flex; gap: 48px; }
+.shot { display: flex; flex-direction: column; gap: 20px; }
+.shot img, .wide { border: 1px solid #2a3060; border-radius: 12px; object-fit: cover; }
+.facts { display: flex; gap: 72px; border-top: 1px solid #2a3060; padding: 32px 0 0; }
+.light .facts { border-color: #b9b2a2; }
+.fact { display: flex; flex-direction: column; gap: 8px; }
+.fact .val { font-size: 32px; line-height: 1.3; }
+.cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 48px; }
+.col { display: flex; flex-direction: column; gap: 16px; border-top: 1px solid #2a3060; padding: 32px 0 0; }
+.col .head { font-size: 40px; font-weight: 400; line-height: 1.2; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.card { display: flex; flex-direction: column; gap: 24px; background: #0b1033; border: 1px solid #2a3060; border-radius: 16px; padding: 48px; }
+.after { border-color: #ece6d8; }
+.big { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 96px; line-height: 1; }
+.dim { color: #8a8fa8; }
+.row { display: flex; gap: 48px; align-items: baseline; border-top: 1px solid #2a3060; padding: 24px 0; }
+.row .label { width: 80px; }
+.row .q { width: 720px; font-size: 40px; font-weight: 300; line-height: 1.2; }
+.row .a { flex: 1; font-size: 32px; line-height: 1.3; color: #b9bcd0; }
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; }
+.foot p { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; line-height: 1.2; color: #8a8fa8; }
+
+</style>
+</head>
+<body>
+<main id="stage" aria-live="polite">
+<section id="cover" class="" data-transition="fade">
+<p class="eyebrow">Design decisions and walkthroughs</p>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:40px">
+<h1 class="display">NITMRE FX<br>OMEN Design Studio</h1>
+<p class="title" style="font-size:40px;color:#a3a6bc">Two Air Force products, and the choices behind them</p>
+</div>
+<p class="lead">Meghan Kulkarni <span style="color:#a3a6bc">· Senior Product Designer</span></p>
+<aside>I’ll walk through two products I designed for the Air Force. NITMRE FX is a flight planning tool, and OMEN Design Studio lets people change mission apps without code. For each one I’ll focus on the design decisions and why I made them. Please interrupt me at any point.</aside>
+</section>
+
+<section id="fx" class="light" data-transition="fade">
+<p class="eyebrow">Project 1</p>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:56px">
+<h1 class="display">NITMRE FX<br>Flight Planning</h1>
+<p class="lead" style="max-width:1300px">The tool Air Force flight managers use to plan a flight and sign off on it.</p>
+<div class="facts">
+<div class="fact"><p class="label">Client</p><p class="val">U.S. Air Force, Air Mobility Command</p></div>
+<div class="fact"><p class="label">Role</p><p class="val">Sole product designer</p></div>
+<div class="fact"><p class="label">Year</p><p class="val">2026</p></div>
+</div>
+</div>
+<aside>Air Mobility Command moves cargo and people around the world and refuels aircraft in the air. The unit of work is a sortie: one military flight. Flight managers plan each sortie. They build the route, the weight, the airfields and the remarks, and they sign for every number. I was the only product designer, working with product and engineering.</aside>
+</section>
+
+<section id="fx-problem" class="body" data-transition="fade">
+<p class="eyebrow">The problem</p>
+<h2 class="title" style="max-width:1200px">Too many legacy tools, and too much time, for every sortie.</h2>
+<div class="cols" style="margin-top:48px">
+<div class="col"><p class="label">The tools</p><h3 class="head">Old and scattered</h3><p class="muted">Flight managers toggled between legacy tools, Excel weight sheets and free-text remarks.</p></div>
+<div class="col"><p class="label">The time</p><h3 class="head">2–3 hours</h3><p class="muted">To plan a single sortie.</p></div>
+<div class="col"><p class="label">The stakes</p><h3 class="head">Several sorties a mission</h3><p class="muted">Every route has to clear compliance checks, or it doesn’t fly.</p></div>
+</div>
+<p class="sub" style="font-size:40px;margin-top:auto">The starting question: how do we make planning faster?</p>
+<div class="foot"><p>NITMRE FX</p><p>03</p></div>
+<aside>This is how the problem was first framed to us, in conversations with our Deployment Lead. Flight managers were toggling between several old tools to plan one sortie, and it took two to three hours. A mission can be several sorties. So the pain was clear. What I didn’t know yet was why a sortie took so long, or what a better tool should do.</aside>
+</section>
+
+<section id="fx-site" class="body" data-transition="fade">
+<p class="eyebrow">Two days at their desks</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">The tool gave an answer. They still checked it somewhere else.</h2>
+<p class="lead">A flight manager finished a route in a legacy planner, then opened a public chart website.</p>
+<p class="muted">They traced the same airway by eye before trusting it.</p>
+</div>
+<img src="media/3fe7136f6324017d955efa8ef3733828.jpg" alt="Public aeronautical chart of the New York area, dense with airways, waypoints and airports" class="wide" style="width:1056px;height:642px">
+</div>
+<div class="foot"><p>NITMRE FX</p><p>04</p></div>
+<aside>Before the onsite I built a first version in Figma, in live sessions with our Deployment Lead and engineering. Then we spent two days with flight managers, watching them plan real sorties. One moment stuck with me. A flight manager finished a route, then opened SkyVector, a public website pilots use for charts, and traced the same airway by eye before trusting it.</aside>
+</section>
+
+<section id="fx-insight" class="light" data-transition="fade">
+<p class="eyebrow">What we learned</p>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:48px">
+<h2 class="display" style="font-size:96px;line-height:1.1;max-width:1600px">Flight managers aren’t looking for an answer. They’re checking one.</h2>
+<p class="lead" style="max-width:1300px;color:#3a3f5c">So the question changed: how do we earn the trust of people who sign for every number?</p>
+</div>
+<aside>Flight managers weren’t asking for a route. They were verifying one. To trust a number, they need to see exactly where it came from. Five decisions came out of that. For each one I’ll show the options I weighed and why I chose what I did.</aside>
+</section>
+
+<section id="fx-mode" class="body" data-transition="fade">
+<p class="eyebrow">Design decision 1 of 5</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">Where should route planning happen?</h2>
+<div class="opt"><h3 class="name">Split Sortie and Editor</h3><p class="note">Didn’t follow their workflow.</p></div>
+<div class="opt pick"><p class="label">Chosen</p><h3 class="name">Its own guided mode</h3><p class="note">Pre-plan, then routing.</p></div>
+<div class="why"><p class="label">Why</p><p class="lead">Follow the workflow they know.</p></div>
+</div>
+<div class="shots">
+<div class="shot"><img src="media/5e25628c63c47a2d153783e54a95a6ea.jpg" alt="First version: a Sortie tab listing the active and recommended routes, with a separate Editor tab" style="width:504px;height:640px"><p class="label">Wireframe</p></div>
+<div class="shot"><img src="media/f0ad1bfd8e3352b74428dcb85c0157fb.jpg" alt="MVP: Pre-plan and Routing steps, with evaluation, route and weight beside a list of routes to check" style="width:504px;height:640px"><p class="label">MVP</p></div>
+</div>
+</div>
+<div class="foot"><p>NITMRE FX</p><p>06</p></div>
+<aside>In our first version, planning was split between a Sortie view to read the mission and a separate Editor to change routes. On site we saw that flight managers work in an order they’re used to, and splitting it across views broke that. So route planning became its own guided mode: Pre-plan, then Routing. In Routing, the evaluation, the route and the weight sit together, so they aren’t learning a new tool from scratch.</aside>
+</section>
+
+<section id="fx-status" class="body" data-transition="fade">
+<p class="eyebrow">Design decision 2 of 5</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">How do they find the one problem?</h2>
+<div class="opt"><h3 class="name">Full detail text</h3><p class="note">Complete, but slow to read.</p></div>
+<div class="opt"><h3 class="name">Pass or fail</h3><p class="note">Fast, but no hierarchy.</p></div>
+<div class="opt pick"><p class="label">Chosen</p><h3 class="name">Good, questionable or blocked</h3><p class="note">Problems stand out.</p></div>
+<div class="why"><p class="label">Why</p><p class="lead">Most checks pass. Show only what needs attention.</p></div>
+</div>
+<div class="shots">
+<div class="shot"><img src="media/6e632bc1db5e594ac16c0d7389d450ee.jpg" alt="First version: route cards with equal-weight pass or fail chips for each compliance check" style="width:504px;height:640px"><p class="label">Wireframe</p></div>
+<div class="shot"><img src="media/bbbcc4794dcd2676213c44ab928cc3d3.jpg" alt="MVP: quiet status dots for each check, with problems written out in colored alerts" style="width:504px;height:640px"><p class="label">MVP</p></div>
+</div>
+</div>
+<div class="foot"><p>NITMRE FX</p><p>07</p></div>
+<aside>Every route runs checks like North Atlantic tracks, diplomatic clearances, ETOPS and weather. My first version was pass or fail, a check or a cross for each. But every check looked the same, so four green badges got as much attention as one problem. Full detail text was the other option, but you’d read every block to find the one issue. We went with three states. Each check gets a quiet indicator, and anything that needs attention is written out in plain language.</aside>
+</section>
+
+<section id="fx-source" class="body" data-transition="fade">
+<p class="eyebrow">Design decision 3 of 5</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">How do they trust a filled-in value?</h2>
+<div class="opt"><h3 class="name">Confidence score</h3><p class="note">How sure, not where from.</p></div>
+<div class="opt pick"><p class="label">Chosen</p><h3 class="name">Label the source</h3><p class="note">Check it where you see it.</p></div>
+<div class="why"><p class="label">Why</p><p class="lead">Trust comes from checking.</p></div>
+</div>
+<div class="shots">
+<div class="shot"><img src="media/4d9ce6ba0c2af813ed27104501e21645.jpg" alt="MVP weight panel: data sources and payload values grouped by the system they came from, with details and a last-modified time" style="width:1056px;height:640px"><p class="label">MVP · Weight panel with its data sources</p></div>
+</div>
+</div>
+<div class="foot"><p>NITMRE FX</p><p>08</p></div>
+<aside>This one wasn’t in the first version. We discovered it on site. Filling in a number like payload weight saves flight managers from calculating it by hand, but they sign for it, so why would they trust it? A confidence score says how sure the system is, not where the number came from, and that’s what they need to verify. So we labelled the source, and you can open the details behind the numbers right there.</aside>
+</section>
+
+<section id="fx-weight" class="body" data-transition="fade">
+<p class="eyebrow">Design decision 4 of 5</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">How much weight work to automate?</h2>
+<div class="opt"><h3 class="name">Manual entry</h3><p class="note">Familiar, rebuilt every mission.</p></div>
+<div class="opt"><h3 class="name">Fully automatic</h3><p class="note">Fast, but they can’t verify it.</p></div>
+<div class="opt pick"><p class="label">Chosen</p><h3 class="name">Builder with presets</h3><p class="note">Presets plus a running total.</p></div>
+<div class="why"><p class="label">Why</p><p class="lead">Automate the typing, not the judgment.</p></div>
+</div>
+<div class="shots">
+<div class="shot"><img src="media/9aaa10636758d757d8580c9d24b6b1e5.jpg" alt="First version: blank manual weight fields for aircraft, crew, passengers, cargo and fuel" style="width:504px;height:640px"><p class="label">Wireframe</p></div>
+<div class="shot"><img src="media/44ff1c617a832aa1f8b24adeae4ea358.jpg" alt="MVP weight builder: crew count and selectable aircraft configuration presets with their weights" style="width:504px;height:640px"><p class="label">MVP</p></div>
+</div>
+</div>
+<div class="foot"><p>NITMRE FX</p><p>09</p></div>
+<aside>In my first version, weight was blank manual fields, basically the spreadsheet they already used. Manual entry is familiar, but they retype the same numbers every mission. Full automation sounds fastest, but they’d redo the math by hand to check it. So we built a weight builder. Presets fill in typical weights, there’s a running total, and they can adjust any line. The final weight is still theirs.</aside>
+</section>
+
+<section id="fx-compare" class="body" data-transition="fade">
+<p class="eyebrow">Design decision 5 of 5</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">Where does a new route start?</h2>
+<div class="opt"><h3 class="name">Blank route</h3><p class="note">Flexible, but invites mistakes.</p></div>
+<div class="opt pick"><p class="label">Chosen</p><h3 class="name">Start from an existing route</h3><p class="note">Duplicate, then compare.</p></div>
+<div class="why"><p class="label">Why</p><p class="lead">They trust what’s been flown.</p></div>
+</div>
+<div class="shots">
+<div class="shot"><img src="media/f3b75d52a547ee637e4b3e5657787039.jpg" alt="First version: a route list with a New route button for starting from scratch" style="width:320px;height:640px"><p class="label">Wireframe</p></div>
+<div class="shot"><img src="media/785017eeb50c9b654ca7ccde9ea0ae36.jpg" alt="MVP: external, recommended and historical routes to start from, compared in a table and a vertical profile" style="width:688px;height:640px"><p class="label">MVP</p></div>
+</div>
+</div>
+<div class="foot"><p>NITMRE FX</p><p>10</p></div>
+<aside>Another insight from the onsite: flight managers trust what has been flown before. In our first version you could start a route from scratch, which is flexible but invites mistakes. In what shipped, every route starts from an existing one: external, recommended or historical. You duplicate it and edit the copy, so the original stays protected. Then you compare routes side by side.</aside>
+</section>
+
+<section id="fx-walkthrough" data-transition="fade" style="padding:0">
+<img src="media/fabe65e8be13a6d2b30c9f2d480d607d.jpg" data-video="media/0f5bd7763e49b76d123f9918edc7af85.mp4" data-video-loop="off" data-video-start="click" alt="Video walkthrough of NITMRE FX: planning, checks, weight, routes and comparing routes on a map" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover">
+<aside>Click to start the video. It has no sound, so talk over it. Times are in the video.
+
+0:00 This is the Sortie View: one mission, and everything happening around it.
+
+0:06 I could have squeezed planning in here as more panels. Instead, it opens its own mode.
+
+0:13 Planning is a sequence, and they think about it in a set order. So the mode follows that order. It reads as a confirmation workflow, not a blank canvas.
+
+0:26 Most of planning is confirming that each condition is fine. So every check rolls up to a status: good, questionable or blocked.
+
+0:36 Here, the clearances are green, and two crew members are still pending. They scan, and only stop where something needs them.
+
+0:46 They sign for these numbers, so a confident number isn’t enough. Weight opens with its data sources, and when they were last modified. Trust comes from being able to check.
+
+0:59 We could have calculated the weight for them. But they’d still have to check it, so it saves nothing. I made a builder with presets instead. It’s faster than Excel, and it’s still theirs.
+
+1:14 Routing works the same way. External, recommended and historical routes can’t be edited directly. You duplicate one and edit the copy, so the original is always there to check against.
+
+1:27 Then they evaluate the route.
+
+1:31 Fuel burn, flight time and landing come back first, then compliance, then anything that needs a decision, like this wrong diplomatic clearance entry.
+
+1:41 If they’re weighing options, they compare.
+
+1:45 Routes sit side by side, with the map still in view.
+
+1:50 Burn, time and compliance line up in columns, with the vertical profile underneath, so the trade-offs are easy to see.
+
+1:59 One thing I chose not to build: dragging a route onto an airway. It looked great in a demo, but it made editing less predictable for the person who has to sign. So I made the airways clearer instead.</aside>
+</section>
+
+<section id="fx-result" class="body" data-transition="fade">
+<p class="eyebrow">Outcome</p>
+<h2 class="title">Planning a sortie went from hours to minutes.</h2>
+<div class="two" style="margin-top:40px">
+<div class="card"><p class="label">Before</p><p class="big dim">2–3 hrs</p><p class="muted">Legacy planners, Excel and public charts</p></div>
+<div class="card after"><p class="label">With NITMRE FX</p><p class="big">15–20 min</p><p class="muted">One guided flow</p></div>
+</div>
+<p class="muted" style="margin-top:auto">Timed by our Deployment Lead, watching flight managers plan.</p>
+<div class="foot"><p>NITMRE FX</p><p>12</p></div>
+<aside>Planning a sortie went from two to three hours across legacy tools and spreadsheets to fifteen to twenty minutes in one guided flow. Those aren’t estimates: our Deployment Lead timed flight managers as they planned.</aside>
+</section>
+
+<section id="omen" class="light" data-transition="fade">
+<p class="eyebrow">Project 2</p>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:56px">
+<h1 class="display">OMEN<br>Design Studio</h1>
+<p class="lead" style="max-width:1300px">Letting squadrons change their Air Force mission apps without waiting on an engineer.</p>
+<div class="facts">
+<div class="fact"><p class="label">Client</p><p class="val">U.S. Air Force</p></div>
+<div class="fact"><p class="label">Role</p><p class="val">Sole product designer</p></div>
+<div class="fact"><p class="label">Timeline</p><p class="val">Two weeks, 2026</p></div>
+</div>
+</div>
+<aside>The second project is OMEN Design Studio, a place to build and change Air Force mission apps. I was the sole designer. I had two weeks, working with deployment leads and engineering.</aside>
+</section>
+
+<section id="omen-problem" class="body" data-transition="fade">
+<p class="eyebrow">The problem</p>
+<h2 class="title">Every squadron wants its app a little different, and every change meant a new build.</h2>
+<div class="cols" style="margin-top:48px">
+<div class="col"><p class="label">Original goal</p><h3 class="head">One planning experience</h3><p class="muted">For engineers and officers, two separate user groups.</p></div>
+<div class="col"><p class="label">What I found</p><h3 class="head">Weeks to deploy</h3><p class="muted">Each change needed new code and a new build.</p></div>
+<div class="col"><p class="label">New focus</p><h3 class="head">A Design Studio</h3><p class="muted">Change mission apps without code. Nobody had asked for it.</p></div>
+</div>
+<div class="foot"><p>OMEN Design Studio</p><p>14</p></div>
+<aside>The original goal was one experience for engineers and officers to plan missions. Looking at how changes actually happened, I saw that every squadron wants its app slightly different, and every difference meant new code and a new build, which took weeks. So I proposed shifting the focus to a Design Studio, where those changes could be made without code.</aside>
+</section>
+
+<section id="omen-questions" class="body" data-transition="fade">
+<p class="eyebrow">Process</p>
+<h2 class="title">Two weeks, five questions.</h2>
+<div style="display:flex;flex-direction:column;margin-top:16px">
+<div class="row"><p class="label">01</p><p class="q">Who is it for?</p><p class="a">One product, two skill levels</p></div>
+<div class="row"><p class="label">02</p><p class="q">Where do non-coders get stuck?</p><p class="a">Never start from a blank screen</p></div>
+<div class="row"><p class="label">03</p><p class="q">What will people remember?</p><p class="a">One pattern for every component</p></div>
+<div class="row"><p class="label">04</p><p class="q">How do two users share one app?</p><p class="a">No code and code are one definition</p></div>
+<div class="row"><p class="label">05</p><p class="q">What do you need before publishing?</p><p class="a">Show what’s in a version</p></div>
+</div>
+<div class="foot"><p>OMEN Design Studio</p><p>15</p></div>
+<aside>With two weeks, I ran the work as five questions, each answered with a design decision. I’ll go through them in order.</aside>
+</section>
+
+<section id="omen-q1" class="body" data-transition="fade">
+<p class="eyebrow">Design decision 1 of 5</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">One product, two skill levels.</h2>
+<p class="lead">Officers and engineers work on the same app, so I designed one studio instead of a tool for each.</p>
+<p class="muted">Officers change what they need visually. Engineers can go deeper in the same place.</p>
+</div>
+<img src="media/3d2a66c6b64d598d46a6c2eb441d4496.jpg" alt="Design Studio: components on the left, the mission app in the middle and settings on the right" class="wide" style="width:1056px;height:594px">
+</div>
+<div class="foot"><p>OMEN Design Studio</p><p>16</p></div>
+<aside>The question was: who is it for? Two tools would split the app into two versions that drift apart. One product with two skill levels keeps everyone working on the same thing.</aside>
+</section>
+
+<section id="omen-q2" class="body" data-transition="fade">
+<p class="eyebrow">Design decision 2 of 5</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">Never start from a blank screen.</h2>
+<p class="lead">Non-coders get stuck at an empty canvas, so every app starts from a mission template.</p>
+<p class="muted">The first click gives a working app. Every change after that is a small edit.</p>
+</div>
+<img src="media/44d0f7519f7d1a5a739de38d773a4820.jpg" alt="App builder with an app library and mission templates to start from" class="wide" style="width:1056px;height:594px">
+</div>
+<div class="foot"><p>OMEN Design Studio</p><p>17</p></div>
+<aside>Where do non-coders get stuck? At the blank screen. With templates, an officer is editing something that already works, not building from nothing.</aside>
+</section>
+
+<section id="omen-q3" class="body" data-transition="fade">
+<p class="eyebrow">Design decision 3 of 5</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">One pattern for every component.</h2>
+<p class="lead">Click a component and the panel shows only its settings.</p>
+<p class="muted">Learn one component and you know them all.</p>
+</div>
+<img src="media/11d1148d339b27c3f61011a0f24e4b77.jpg" alt="The toolbar selected in a mission app, with its configured and available items in the settings panel" class="wide" style="width:1056px;height:594px">
+</div>
+<div class="foot"><p>OMEN Design Studio</p><p>18</p></div>
+<aside>What will people remember? The interaction has to be learnable once. Every component works the same way: click it, and the panel shows only its settings.</aside>
+</section>
+
+<section id="omen-catalog" class="body" data-transition="fade">
+<p class="eyebrow">Design decision 3 of 5 · Data</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">A data catalog organized the way they think.</h2>
+<p class="lead">Connecting data is usually where an engineer steps in, so I grouped it by their own categories.</p>
+<p class="muted">Each type has its own setup, so people only see the choices that apply.</p>
+</div>
+<img src="media/5adee628abc0fb0879df11fe04de6773.jpg" alt="Data catalog in rows: map layers, dynamic assets, static assets and miscellaneous services" class="wide" style="width:1056px;height:594px">
+</div>
+<div class="foot"><p>OMEN Design Studio</p><p>19</p></div>
+<aside>Data was the part most likely to send someone back to an engineer. So the catalog uses categories people already think in, like map layers and assets, and each type has its own setup.</aside>
+</section>
+
+<section id="omen-q4" class="body" data-transition="fade">
+<p class="eyebrow">Design decision 4 of 5</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">No code and code are one definition.</h2>
+<p class="lead">Build a layer step by step: connect, map, show, then pick its name, color and icon.</p>
+<p class="muted">Code is one tab away, and it’s the same layer, not a copy.</p>
+</div>
+<img src="media/27a9948d9ff6ec73c0714a274ae8c915.jpg" alt="No-code layer builder: connected steps from timeline to asset, with name, color and icon settings" class="wide" style="width:1056px;height:594px">
+</div>
+<div class="foot"><p>OMEN Design Studio</p><p>20</p></div>
+<aside>How do two users share one app? If the visual builder and the code were separate, they would drift apart. Making them two views of one definition means an officer and an engineer can both work on the same layer.</aside>
+</section>
+
+<section id="omen-code" class="body" data-transition="fade">
+<p class="eyebrow">Design decision 4 of 5 · Code view</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">Two views of the same layer.</h2>
+<p class="lead">Engineers see the same layer as code, previewed live on the map.</p>
+<p class="muted">Errors show right underneath, so they’re caught before anything ships.</p>
+</div>
+<img src="media/9f8b6d3a8340e52a66d9708df4b32a69.jpg" alt="Code view of the same layer, with a live map preview and errors listed underneath" class="wide" style="width:1056px;height:594px">
+</div>
+<div class="foot"><p>OMEN Design Studio</p><p>21</p></div>
+<aside>This is the engineer’s view. Editing the code can’t break the visual version, because there’s only one definition underneath.</aside>
+</section>
+
+<section id="omen-q5" class="body" data-transition="fade">
+<p class="eyebrow">Design decision 5 of 5</p>
+<div class="split">
+<div class="side">
+<h2 class="sub">Show what’s in a version before it ships.</h2>
+<p class="lead">Before publishing, people see which version they’re shipping and its findings by severity.</p>
+<p class="muted">Each vulnerability explains what it means and what to do about it.</p>
+</div>
+<img src="media/ad1af8bcfb39b2659545a33f0c5e48d6.jpg" alt="System health view: findings counted by severity above a table of vulnerabilities" class="wide" style="width:1056px;height:594px">
+</div>
+<div class="foot"><p>OMEN Design Studio</p><p>22</p></div>
+<aside>What do you need before publishing? Confidence. Mission software has to be safe to ship, so the studio shows what’s in a version before it goes out.</aside>
+</section>
+
+<section id="omen-walkthrough" data-transition="fade" style="padding:0">
+<img src="media/93508f9d418a268862a5c4c063badd72.jpg" data-video="media/40944b1b066727c742114bf43e4d5fa3.mp4" data-video-loop="off" data-video-start="click" alt="Video walkthrough of OMEN Design Studio: templates, editing components, data layers and system health" style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover">
+<aside>Click to start the video. It has no sound, so talk over it. Times are in the video.
+
+0:00 Officers and engineers work on the same apps. Two tools would mean two versions that drift apart, so I designed one product with two skill levels.
+
+0:11 Where does someone who doesn’t code get stuck? The very first screen. So you never start from a blank one. You pick a mission template, like this moving map.
+
+0:24 And you’re looking at a working app on the first click. Every change after that is a small edit to something that already works.
+
+0:35 To change the toolbar, I click it. The panel shows just that component: what’s on it, and what’s available to add. No code.
+
+0:46 The mission card works exactly the same way. People open this every month or two, so once you’ve learned one component, you’ve learned them all.
+
+0:57 Data is usually where these apps need an engineer. So the catalog is organized the way people already think about it: map layers, moving assets, static assets and services.
+
+1:10 If the catalog doesn’t have it, you build your own layer, step by step: connect a source, and tell the map what each part means.
+
+1:21 Then you pick how it looks: name, color and icon.
+
+1:26 And for the engineer, the same layer is one tab away, as code.
+
+1:33 It’s the same layer, not a copy. If the two were separate, someone would edit the code, and the visual version would be wrong.
+
+1:44 Errors show up right underneath, before anything ships.
+
+1:48 And here’s that new layer, live in the app.
+
+1:53 One question left: what do you need to know before you publish?
+
+1:59 Every version has its own health view.
+
+2:03 You see findings by severity, all the way down to each vulnerability and when it’s due.
+
+2:10 I’d handed people the power to change a mission app. So publishing should be a confident decision, not a leap of faith.</aside>
+</section>
+
+<section id="omen-result" class="body" data-transition="fade">
+<p class="eyebrow">Outcome</p>
+<h2 class="title">From a new build to a saved change.</h2>
+<div class="two" style="margin-top:40px">
+<div class="card"><p class="label">Before</p><p class="big dim">Weeks</p><p class="muted">Squadron request, new code, new build, deploy</p></div>
+<div class="card after"><p class="label">With the Design Studio</p><p class="big">No code</p><p class="muted">The mission owner makes the change and saves it</p></div>
+</div>
+<p class="muted" style="margin-top:auto">Designed in two weeks. Part of a $21M DIU award.</p>
+<div class="foot"><p>OMEN Design Studio</p><p>24</p></div>
+<aside>Before, a squadron’s request meant new code, a new build and a deploy, which took weeks. In the Design Studio, the mission owner makes the change and saves it to the app. I designed it in two weeks, and OMEN became part of a $21M DIU award shared with other companies.</aside>
+</section>
+
+<section id="close" class="" data-transition="fade">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:32px">
+<h2 class="display">Thank you.</h2>
+<p class="title" style="font-size:40px;color:#a3a6bc">Questions?</p>
+</div>
+<p class="lead">Meghan Kulkarni <span style="color:#a3a6bc">· meghanportfolio.com</span></p>
+<aside>Thank you. I’m happy to take questions or go back to any decision.</aside>
+</section>
+
+</main>
+<div id="notes" hidden></div>
+<nav id="bar" aria-label="Deck controls">
+<span id="count"></span>
+<button id="prev" aria-label="Previous slide">←</button>
+<button id="next" aria-label="Next slide">→</button>
+<button id="notesBtn">Notes</button>
+<button id="fs">Full screen</button>
+</nav>
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...stage.children];
+  const notes = document.getElementById('notes');
+  // A walkthrough slide shows its still; a click (or the play button) swaps in the video
+  for (const img of stage.querySelectorAll('img[data-video]')) {
+    const btn = document.createElement('button');
+    btn.className = 'play'; btn.textContent = '▶'; btn.setAttribute('aria-label', 'Play video: ' + img.alt);
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const v = document.createElement('video');
+      v.src = img.dataset.video; v.poster = img.src; v.controls = true; v.muted = true; v.playsInline = true;
+      v.setAttribute('aria-label', img.alt);
+      img.replaceWith(v); btn.remove(); v.play();
+    };
+    img.after(btn);
+  }
+  let i = 0;
+  const fit = () => {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `scale(${s}) translate(-50%, -50%)`;
+  };
+  const show = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => {
+      s.classList.toggle('on', k === i);
+      s.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+      if (k !== i) s.querySelectorAll('video').forEach((v) => v.pause());
+    });
+    document.getElementById('count').textContent = `${i + 1} / ${slides.length}`;
+    notes.textContent = slides[i].querySelector('aside')?.textContent.trim() || 'No notes for this slide.';
+    history.replaceState(null, '', '#' + (i + 1));
+  };
+  addEventListener('resize', fit);
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1);
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'n') notes.hidden = !notes.hidden;
+    else if (e.key === 'f') document.documentElement.requestFullscreen?.();
+  });
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('notesBtn').onclick = () => { notes.hidden = !notes.hidden; };
+  document.getElementById('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  let x0 = null;
+  addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', (e) => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) show(i + (d < 0 ? 1 : -1)); x0 = null; });
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>
